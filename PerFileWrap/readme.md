@@ -17,7 +17,7 @@ This plugin makes Notepad++ remember the Word Wrap setting **individually for ea
 
 * Remembers the `View -> Word Wrap` setting on a per-file basis.
 * Updates the checkmark next to `View -> Word Wrap` automatically when you switch files to show the *current* file's setting.
-* Adds an option in the Plugins menu (`Plugins -> PerFileWrap -> Enable Per-File Wrap`) that allows you to easily turn the plugin's special behavior on or off without restarting Notepad++.
+* Adds an option in the Plugins menu (`Plugins -> PerFileWrap -> Enabled`) that allows you to easily turn the plugin's special behavior on or off without restarting Notepad++.
 
 ## Installation Instructions
 
@@ -38,13 +38,23 @@ Follow these steps carefully to install the plugin:
 
 6.  **Restart Notepad++:** Close Notepad++ completely (make sure all its windows are closed) and then open it again.
 
-7.  **Verify Installation:** Click on the `Plugins` menu in Notepad++. You should now see an entry named `PerFileWrap`. Inside that, you'll find the `Enable Per-File Wrap` option. If you see this, the plugin is installed!
+7.  **Verify Installation:** Click on the `Plugins` menu in Notepad++. You should now see an entry named `PerFileWrap`. Inside that, you'll find the `Enabled` option. If you see this, the plugin is installed!
 
 ## Usage
 
-* To turn the per-file wrap behavior on or off, go to `Plugins -> PerFileWrap` and click `Enable Per-File Wrap`. A checkmark next to it means the plugin is active.
+* To turn the per-file wrap behavior on or off, go to `Plugins -> PerFileWrap` and click `Enabled`. A checkmark next to it means the plugin is active.
 * When the plugin is **enabled** (checkmark is visible), the `View -> Word Wrap` menu item will now only affect the file you are currently viewing. Notepad++ will remember this setting when you switch to other files and back again.
 * When the plugin is **disabled** (no checkmark), Notepad++ will go back to its default behavior where `View -> Word Wrap` affects all open files globally.
+
+## Building from Source
+
+`PerFileWrap.asm` documents the build command used for the checked-in DLL:
+
+```bat
+call fasm2 -e 9 PerFileWrap.asm && link @PerFileWrap.response
+```
+
+The `PluginInterface.g` include emits `PerFileWrap.response` during assembly; pass that generated response file to the Microsoft linker from a Visual Studio developer command prompt. The repository currently ships the built `PerFileWrap.dll`, so this step is only needed when rebuilding the plugin from source.
 
 ## Uninstallation
 
