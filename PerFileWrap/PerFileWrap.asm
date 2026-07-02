@@ -14,7 +14,9 @@ include 'map.BufferID.inc'
 
 ; This data defines the plugin menu (needs to be writeable):
 BLOCK COFF.8.DATA
-	g_priorBufferId dq ?
+	; One prior BufferID per Scintilla view. Notepad++ can show two views at
+	; once; saving the prior tab through a single global slot can mix view state.
+	g_priorBufferId rq 2
 
 	label CommandItems:3 ; sizeof = FuncItem item count
 
@@ -84,20 +86,28 @@ END BLOCK
 :applyCurrentBufferState:
 	enter .frame, 0
 	virtual at rbp+16
-		.hSci	dq ?	; current handle
-		.iBuf	dq ?	; BufferId
+		.hSci	dq ?	; current Scintilla handle
+		.pPrior	dq ?	; slot for this view's prior BufferID
+		.iBuf	dq ?	; BufferID
 		.iWrap	dd ?	; SC_WRAP_*
+		.iView	dd ?	; Scintilla view index: 0 or 1
 	end virtual
 
 	test [g_isPerFileWrapEnabled], -1
 	jz .done
 
-	SendMessageW [g_hNPP], NPPM_GETCURRENTSCINTILLA, 0, & .hSci
-	test dword [.hSci], -1 ; index or error
+	SendMessageW [g_hNPP], NPPM_GETCURRENTSCINTILLA, 0, & .iView
+	mov eax, [.iView]
+	test eax, -1 ; index or error
 	js .done
-	cmovnz rax, [g_hScintilla1]
-	cmovz rax, [g_hScintilla0]
-	mov [.hSci], rax
+	cmp eax, 1
+	ja .done
+	mov rdx, [g_hScintilla0]
+	test eax, eax
+	cmovnz rdx, [g_hScintilla1]
+	mov [.hSci], rdx
+	lea rdx, [g_priorBufferId + rax*8]
+	mov [.pPrior], rdx
 
 	SendMessageW [.hSci], SCI_GETWRAPMODE, 0, 0
 	mov [.iWrap], eax		; current state
@@ -107,14 +117,16 @@ END BLOCK
 	jz .done
 	mov [.iBuf], rax
 
-	mov rcx, [g_priorBufferId]
+	mov rdx, [.pPrior]
+	mov rcx, [rdx]
 	jrcxz .skip_retro
 	cmp rcx, rax
 	jz .skip_retro
 	Map__Set rcx,,[.iWrap]
 .skip_retro:
 	mov rcx, [.iBuf]
-	mov [g_priorBufferId], rcx
+	mov rdx, [.pPrior]
+	mov [rdx], rcx
 	Map__Get rcx
 	jz .use_cached_state
 	Map__Set [.iBuf],,[.iWrap]	; cache current state
