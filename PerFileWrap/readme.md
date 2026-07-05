@@ -54,7 +54,7 @@ Follow these steps carefully to install the plugin:
 call fasm2 -e 9 PerFileWrap.asm && link @PerFileWrap.response
 ```
 
-The `PluginInterface.g` include emits `PerFileWrap.response` during assembly; pass that generated response file to the Microsoft linker from a Visual Studio developer command prompt. The repository currently ships the built `PerFileWrap.dll`, so this step is only needed when rebuilding the plugin from source.
+The `PluginInterface.g` include emits `PerFileWrap.response` during assembly; pass that generated response file to the Microsoft linker from a Visual Studio developer command prompt. The build also creates local linker/COFF byproducts such as `*.obj`, `*.exp`, `*.lib`, and optional debug files. These generated files are ignored by `.gitignore`; keep the checked-in `PerFileWrap.dll` only when intentionally refreshing the shipped binary.
 
 ## Uninstallation
 
