@@ -1,0 +1,13 @@
+# Build products emitted next to PerFileWrap.asm by the documented fasm2/link flow.
+/PerFileWrap/*.response
+/PerFileWrap/*.obj
+/PerFileWrap/*.exp
+/PerFileWrap/*.lib
+/PerFileWrap/*.pdb
+/PerFileWrap/*.ilk
+
+# Local editor/OS noise.
+.vs/
+*.user
+Thumbs.db
+Desktop.ini
